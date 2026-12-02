@@ -296,6 +296,11 @@
           <button type="button" id="inc" aria-label="One more">+</button>
         </div>
       </div>
+      <div>
+        <label for="refCode" class="muted" style="display:block;margin-bottom:6px">Referral code (optional)</label>
+        <input id="refCode" type="text" dir="ltr" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="refNote" style="width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #B48A2E;background:#fff;color:#1B1204;font:600 18px var(--body);text-align:center">
+        <small id="refNote" class="muted" style="display:block;margin-top:6px"></small>
+      </div>
       <div class="line"><span>Price each</span><b class="num" id="dPrice">5 USDT</b></div>
       <div class="line total"><span>Total</span><b class="num" id="dTotal">5 USDT</b></div>
       <div class="gift-hint" id="giftHint">Buying 5 or more: you get one extra souvenir free while gifts last.</div>
@@ -330,7 +335,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Iran Shahan (EP) is a commemorative digital souvenir on the Arbitrum network. It is not an investment or a security, and no promise is made about its value. Laws differ from country to country; each buyer is responsible for checking that this purchase is allowed where they live. This site counts visits with GoatCounter, which receives your IP address and browser details with each request. Wallet addresses and purchase amounts are never sent. If you arrive through a partner's link, its code is kept in your browser for 30 days and recorded publicly with your purchase transaction, so the partner can be paid. It does not change your price.</p>
+    <p>Iran Shahan (EP) is a commemorative digital souvenir on the Arbitrum network. It is not an investment or a security, and no promise is made about its value. Laws differ from country to country; each buyer is responsible for checking that this purchase is allowed where they live. This site counts visits with GoatCounter, which receives your IP address and browser details with each request. Wallet addresses and purchase amounts are never sent. If you arrive through a partner's link or enter a referral code, the code is kept in your browser for 30 days and recorded publicly with your purchase transaction, so the partner can be paid. It does not change your price.</p>
     <p style="font-family:var(--display);font-weight:600;font-size:28px;color:var(--gold)">May Iran endure</p>
   </div>
 </footer>
@@ -341,6 +346,6 @@
 </div>
 
 <script src="ethers.umd.min.js?v=6.13.4"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

@@ -290,6 +290,11 @@
           <button type="button" id="inc" aria-label="یکی بیشتر">+</button>
         </div>
       </div>
+      <div>
+        <label for="refCode" class="muted" style="display:block;margin-bottom:6px">کد معرف (اختیاری)</label>
+        <input id="refCode" type="text" dir="ltr" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="refNote" style="width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #B48A2E;background:#fff;color:#1B1204;font:600 18px var(--body);text-align:center">
+        <small id="refNote" class="muted" style="display:block;margin-top:6px"></small>
+      </div>
       <div class="line"><span>قیمت هر یادبود</span><b class="num" id="dPrice">۵ تتر</b></div>
       <div class="line total"><span>جمع</span><b class="num" id="dTotal">۵ تتر</b></div>
       <div class="gift-hint" id="giftHint">با خرید ۵ یادبود یا بیشتر، تا وقتی هدیه باقی است، یک یادبود اضافه رایگان می‌گیرید.</div>
@@ -324,7 +329,7 @@
 
 <footer>
   <div class="wrap">
-    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. اگر از لینک یک همکار وارد شوید، کد آن لینک ۳۰ روز در مرورگر شما می‌ماند و همراه تراکنش خرید به‌صورت عمومی ثبت می‌شود تا سهم همکار پرداخت شود. این کد قیمت خرید شما را تغییر نمی‌دهد.</p>
+    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. اگر از لینک یک همکار وارد شوید یا کد معرف بنویسید، آن کد ۳۰ روز در مرورگر شما می‌ماند و همراه تراکنش خرید به‌صورت عمومی ثبت می‌شود تا سهم همکار پرداخت شود. این کد قیمت خرید شما را تغییر نمی‌دهد.</p>
     <p class="fa" style="color:var(--gold)">پاینده ایران</p>
   </div>
 </footer>
@@ -335,6 +340,6 @@
 </div>
 
 <script src="ethers.umd.min.js?v=6.13.4"></script>
-<script src="app.js?v=13"></script>
+<script src="app.js?v=14"></script>
 </body>
 </html>

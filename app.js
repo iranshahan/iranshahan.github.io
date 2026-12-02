@@ -93,7 +93,9 @@ const WORDS = {
     selected: 'Selected, press Ctrl+C',
     copy: 'Copy address',
     walletChanged: 'Wallet changed. Connect again',
-    netChanged: 'Network changed. Connect again'
+    netChanged: 'Network changed. Connect again',
+    refBad: 'A referral code has exactly 6 English letters or digits. Correct it, or leave the box empty.',
+    refSet: (c) => 'Code ' + c + ' will be recorded with your purchase.'
   },
   fa: {
     usd: 'تتر',
@@ -150,7 +152,9 @@ const WORDS = {
     selected: 'انتخاب شد؛ Ctrl+C را بزنید',
     copy: 'کپی آدرس',
     walletChanged: 'کیف پول عوض شد. دوباره وصل کنید',
-    netChanged: 'شبکه عوض شد. دوباره وصل کنید'
+    netChanged: 'شبکه عوض شد. دوباره وصل کنید',
+    refBad: 'کد معرف دقیقاً ۶ حرف یا رقم انگلیسی است. آن را درست کنید یا خالی بگذارید.',
+    refSet: (c) => 'کد ⁨' + c + '⁩ همراه خرید شما ثبت می‌شود.'
   }
 };
 const T = WORDS[LANG];
@@ -205,8 +209,9 @@ track();
 /* Referral links: iranshahan.github.io/?ref=abc123
    The code is remembered in this browser for 30 days and added to the end of the purchase
    transaction, where the contract ignores it. It does not change the price or what the buyer receives. */
-const REF = (function () {
-  const valid = /^[a-z0-9]{6}$/;
+const REF_OK = /^[a-z0-9]{6}$/;
+let REF = (function () {
+  const valid = REF_OK;
   const fromUrl = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
   try {
     if (valid.test(fromUrl)) { localStorage.setItem('ep-ref', JSON.stringify({ c: fromUrl, t: Date.now() })); return fromUrl; }
@@ -215,6 +220,27 @@ const REF = (function () {
   } catch (e) { /* the code is simply not remembered */ }
   return valid.test(fromUrl) ? fromUrl : '';
 })();
+// The buyer can also type a code in the buy box. A typed code replaces the one from the link.
+function cleanRef(text) {
+  return String(text).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6F0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
+    .replace(/[\s‌‎‏]/g, '').toLowerCase();
+}
+function setRef(text) {
+  const c = cleanRef(text);
+  REF = REF_OK.test(c) ? c : '';
+  try {
+    if (REF) localStorage.setItem('ep-ref', JSON.stringify({ c: REF, t: Date.now() })); else localStorage.removeItem('ep-ref');
+  } catch (e) { /* the code is simply not remembered */ }
+  // Drop the link's own code from the address, so a reload or a language change keeps the typed one.
+  const q = new URLSearchParams(location.search);
+  if (q.has('ref')) {
+    q.delete('ref');
+    const s = q.toString() ? '?' + q.toString() : '';
+    history.replaceState(null, '', location.pathname + s + location.hash);
+    document.querySelectorAll('a.lang').forEach((a) => { a.href = a.getAttribute('href').split('?')[0] + s; });
+  }
+  return !c || !!REF;   // false: something was typed, but it is not a valid code
+}
 function refSuffix() { return REF ? '45505246' + Array.from(REF, (ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('') : ''; }
 async function sendBuy(ep, method, args) {
   if (!REF) return ep[method](...args);
@@ -454,6 +480,8 @@ async function buyFlow() {
   if (!OFFICIAL) return;
   if (!state.me) return connect();
   if (state.busy) return;
+  const refBox = $('refCode');
+  if (refBox && cleanRef(refBox.value) !== REF) { setStatus(T.refBad, 'err'); refBox.focus(); return; }
   track('buy-click');
   const q = qty();
   const priceSeen = state.price;
@@ -572,6 +600,13 @@ $('heroCoin').addEventListener('click', () => { const c = $('heroCoin'); c.class
 $('inc').addEventListener('click', () => { $('qty').value = qty() + 1; render(); });
 $('dec').addEventListener('click', () => { $('qty').value = Math.max(1, qty() - 1); render(); });
 $('qty').addEventListener('input', render);
+if ($('refCode')) {
+  const box = $('refCode'), note = $('refNote');
+  const show = (ok) => { note.textContent = REF ? T.refSet(REF) : (ok ? '' : T.refBad); };
+  box.value = REF;
+  show(true);
+  box.addEventListener('input', () => show(setRef(box.value)));
+}
 $('connectBtn').addEventListener('click', connect);
 $('buyBtn').addEventListener('click', buyFlow);
 $('faucetBtn').addEventListener('click', faucet);
