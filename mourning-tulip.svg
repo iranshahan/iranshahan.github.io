@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 720" role="img" aria-label="A black tulip hanging upside down, with drops of blood falling from it">
+  <defs>
+    <linearGradient id="petal" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c1416"/>
+      <stop offset="0.55" stop-color="#070506"/>
+      <stop offset="1" stop-color="#000"/>
+    </linearGradient>
+    <linearGradient id="petalMid" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#140c0e"/>
+      <stop offset="1" stop-color="#2a0a10"/>
+    </linearGradient>
+    <radialGradient id="blood" cx="0.38" cy="0.62" r="0.7">
+      <stop offset="0" stop-color="#d11a2a"/>
+      <stop offset="0.55" stop-color="#8f0b17"/>
+      <stop offset="1" stop-color="#4a040a"/>
+    </radialGradient>
+    <filter id="glow" x="-50%" y="-50%" width="200%" height="200%">
+      <feGaussianBlur stdDeviation="6" result="b"/>
+      <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+    </filter>
+    <radialGradient id="halo" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#6e0d18" stop-opacity="0.55"/>
+      <stop offset="0.55" stop-color="#3d070e" stop-opacity="0.28"/>
+      <stop offset="1" stop-color="#000" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <!-- a dark red glow behind the flower, so the black tulip stands out against the black page -->
+  <ellipse cx="216" cy="430" rx="190" ry="200" fill="url(#halo)"/>
+
+  <!-- stem, hanging from above and bending under the weight of the flower -->
+  <path d="M196 0 C198 110 236 210 226 300 C222 322 218 332 216 340" fill="none" stroke="#1a1416" stroke-width="7" stroke-linecap="round"/>
+  <path d="M196 0 C198 110 236 210 226 300" fill="none" stroke="#5a464a" stroke-width="1.6" stroke-linecap="round" opacity="0.8"/>
+  <!-- drooping leaf -->
+  <path d="M214 170 C176 156 140 184 128 236 C158 226 196 206 214 170 Z" fill="url(#petal)" stroke="#5a464a" stroke-width="1.4"/>
+  <path d="M212 174 C182 186 154 206 134 230" fill="none" stroke="#2f2023" stroke-width="1"/>
+
+  <!-- the tulip, bowed and upside down: its mouth faces the ground -->
+  <g filter="url(#glow)">
+    <path d="M216 338 C160 344 136 396 146 444 C152 470 170 488 186 500 L203 450 Z" fill="url(#petal)" stroke="#7a1a26" stroke-width="2.4"/>
+    <path d="M216 338 C272 344 296 396 286 444 C280 470 262 488 246 500 L229 450 Z" fill="url(#petal)" stroke="#7a1a26" stroke-width="2.4"/>
+    <path d="M216 340 C184 362 178 424 190 466 C197 490 208 508 216 522 C224 508 235 490 242 466 C254 424 248 362 216 340 Z" fill="url(#petalMid)" stroke="#9a1f2e" stroke-width="2.4"/>
+    <path d="M216 352 C206 400 208 460 216 510" fill="none" stroke="#5e1019" stroke-width="1.2" opacity="0.8"/>
+    <!-- blood gathering at the tip of the middle petal -->
+    <path d="M207 512 C209 520 213 526 216 532 C219 526 223 520 225 512 C221 517 211 517 207 512 Z" fill="url(#blood)"/>
+  </g>
+
+  <!-- falling drops -->
+  <path d="M216 548 C216 548 205 566 205 575 A11 11 0 0 0 227 575 C227 566 216 548 216 548 Z" fill="url(#blood)"/>
+  <ellipse cx="212" cy="573" rx="2.6" ry="4" fill="#ff8a93" opacity="0.55"/>
+  <path d="M216 616 C216 616 209 628 209 634 A7 7 0 0 0 223 634 C223 628 216 616 216 616 Z" fill="url(#blood)" opacity="0.9"/>
+  <path d="M216 668 C216 668 212 675 212 679 A4 4 0 0 0 220 679 C220 675 216 668 216 668 Z" fill="url(#blood)" opacity="0.75"/>
+  <!-- a small pool of blood below -->
+  <ellipse cx="216" cy="712" rx="38" ry="5" fill="#5a050c" opacity="0.7"/>
+</svg>

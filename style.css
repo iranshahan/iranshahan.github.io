@@ -305,6 +305,26 @@ body::after {
     url("lion-sun-wide.jpg?v=1") center / cover no-repeat #0A1329;
 }
 .coin img, .face .zoom img { border-radius: 50%; }
+
+/* Mourning for the eternal names (the month of Dey): black page, the flag almost gone,
+   and a black tulip hanging upside down with blood falling from it. Switched on by the script in the page head. */
+html.mourning { --night: #050506; background: #050506; }
+html.mourning body::after {
+  background:
+    url("mourning-tulip.svg?v=2") right 5vw top 0 / auto min(94vh, 760px) no-repeat,
+    radial-gradient(ellipse 120% 90% at 50% 50%, rgba(5,5,6,0.93) 0%, rgba(5,5,6,0.96) 70%, rgba(5,5,6,0.98) 100%),
+    url("lion-sun-wide.jpg?v=1") center / cover no-repeat #050506;
+}
+html.mourning header.top, html.mourning .stats { background: rgba(5, 5, 6, 0.86); }
+html.mourning section:not(.buy):not(.hero) { background-color: rgba(5, 5, 6, 0.55); }
+@media (max-width: 720px) {
+  html.mourning body::after {
+    background:
+      url("mourning-tulip.svg?v=2") right 2vw top 0 / auto 70vh no-repeat,
+      linear-gradient(rgba(5,5,6,0.95), rgba(5,5,6,0.97)),
+      url("lion-sun-wide.jpg?v=1") center / cover no-repeat #050506;
+  }
+}
 .stats, .terms { background: rgba(16, 29, 62, 0.72); }
 .era { background: linear-gradient(180deg, rgba(10,19,41,0.62) 0%, rgba(11,21,50,0.72) 55%, rgba(10,19,41,0.62) 100%); }
 .memorial { background: rgba(7, 13, 30, 0.74); }
