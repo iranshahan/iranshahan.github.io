@@ -26,25 +26,11 @@
 })();
 </script>
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
 <div class="ribbon" id="ribbon" hidden>Test mode on a test network. Nothing here costs real money.</div>
-
-<aside class="pledge" aria-label="Charity pledge">
-  <div class="wrap">
-    <div class="pledge-card">
-      <span class="pledge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2 5 5.5 5c2.1 0 3.5 1.1 4.5 2.4l2 2.4 2-2.4C15 6.1 16.4 5 18.5 5 22 5 23.6 8.5 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span>
-      <div>
-        <p class="pledge-title">The Iran Shahan charity pledge</p>
-        <p class="pledge-lead">The creator of Iran Shahan has pledged to set aside a share of sales income to help sick children, working children and orphanages.</p>
-        <p class="pledge-wallet">This share is transferred to this public wallet: <a href="https://arbiscan.io/address/0x1a66e3045BbE924280a788736a18c35d86859382" target="_blank" rel="noopener" dir="ltr">0x1a66e3045BbE924280a788736a18c35d86859382</a></p>
-        <p class="pledge-note">This pledge is voluntary and is not carried out automatically by the contract. To protect the organisations and recipients, their names and payment details are not published for now and will be shared when it is safe.</p>
-      </div>
-    </div>
-  </div>
-</aside>
 
 <header class="top">
   <div class="wrap">
@@ -54,6 +40,7 @@
       <a href="#era">53 years</a>
       <a href="#coin">The coin</a>
       <a href="#edition">Edition</a>
+      <a href="#wall">Memorial wall</a>
       <a href="#faq">Questions</a>
       <a class="btn btn-gold mini" href="#buy">Buy</a>
       <a class="lang" href="fa.html" data-lang="fa" lang="fa" dir="rtl">Persian</a>
@@ -303,6 +290,12 @@
         <input id="refCode" type="text" dir="ltr" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="refNote" style="width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #B48A2E;background:#fff;color:#1B1204;font:600 18px var(--body);text-align:center">
         <small id="refNote" class="muted" style="display:block;margin-top:6px"></small>
       </div>
+      <div>
+        <label for="dedText" class="muted" style="display:block;margin-bottom:6px">Dedication (optional)</label>
+        <textarea id="dedText" rows="2" maxlength="120" dir="auto" aria-describedby="dedHelp" placeholder="For example: In memory of my grandfather, who helped build the railway"></textarea>
+        <small id="dedCount" class="muted" style="display:block;margin-top:4px;color:#8A2A14"></small>
+        <small id="dedHelp" class="muted" style="display:block;margin-top:4px">This sentence is recorded publicly and permanently on the blockchain with your purchase, and shown on the site's memorial wall. Do not write your real name or personal details.</small>
+      </div>
       <div class="line"><span>Price each</span><b class="num" id="dPrice">5 USDT</b></div>
       <div class="line total"><span>Total</span><b class="num" id="dTotal">5 USDT</b></div>
       <div class="gift-hint" id="giftHint">Buying 5 or more: you get one extra souvenir free while gifts last.</div>
@@ -312,8 +305,26 @@
       <button class="btn btn-soft" type="button" id="faucetBtn" hidden>Get 100 test dollars (testnet only)</button>
       <div class="status" id="status" role="status"></div>
       <div class="result" id="result"><p class="muted" style="color:var(--ink-3)">Your souvenirs</p><p class="nums num" id="resultNums"></p><p id="resultGift" style="margin-top:6px"></p></div>
+      <div class="myref" id="myRef" hidden>
+        <p class="myref-title">Your referral code: <b id="myCode" dir="ltr">—</b></p>
+        <p class="muted">Whenever someone buys through your link, 20% of their purchase (1 USDT for each 5 USDT souvenir) is paid weekly to this same wallet. Purchases with your own code do not count.</p>
+        <input id="myLink" type="text" readonly dir="ltr" aria-label="Your referral link">
+        <div class="row">
+          <button class="btn btn-soft" type="button" id="copyLink">Copy link</button>
+          <button class="btn btn-dark" type="button" id="cardBtn">Make a souvenir card</button>
+        </div>
+        <p class="muted" style="font-size:13px">If you are inside Iran, send the card and link only to people you trust, and do not post them publicly.</p>
+      </div>
       <p class="muted">By buying you accept that this is a souvenir, with no promise about its future value. It is yours to keep, give or sell.</p>
     </div>
+  </div>
+</section>
+
+<section class="dwall" id="wall" aria-labelledby="wallTitle">
+  <div class="wrap">
+    <p class="caps">Memorial wall</p>
+    <h2 id="wallTitle" style="margin:12px 0 18px">Dedications from buyers</h2>
+    <div id="dedWall" class="dwall-list"><p style="color:var(--ink-2)">No dedications yet. Be the first.</p></div>
   </div>
 </section>
 
@@ -321,6 +332,8 @@
   <div class="wrap">
     <p class="caps">Questions</p>
     <h2 style="margin:12px 0 18px">Before you buy</h2>
+    <details><summary>How do I earn by referring others?</summary><p>After your first purchase, the site makes a referral code and link for you from the same wallet. Whenever someone buys with your link or code, 20% of their purchase, which is 1 USDT for each 5 USDT souvenir, is paid weekly to the wallet you bought with. Purchases with your own code do not count. Your code appears in the buy box whenever you connect with that wallet.</p></details>
+    <details><summary>What is a dedication?</summary><p>When you buy, you can write a short sentence, for example in memory of someone or dedicated to someone. It is recorded permanently on the blockchain with your purchase and shown next to your souvenir number on this site's memorial wall. Do not write your real name or personal details. Offensive text is removed from the site's wall.</p></details>
     <details><summary>Is this an investment?</summary><p>No. Iran Shahan is a commemorative souvenir. Nobody promises anything about its future price, and you should only buy it because you want to keep it.</p></details>
     <details><summary>Who are the founders and what is the golden number?</summary><p>The first 25 people who buy 5 or more in one purchase get one extra souvenir and a place on the Founders' wall. Number #2585 is the golden number: the purchase that includes it, if it buys 10 or more, receives 3 extra souvenirs. Both are paid from the creator's share and are recorded on the blockchain.</p></details>
     <details><summary>What do the numbers mean?</summary><p>Each souvenir sold takes the next number in line, starting at #1. Gift souvenirs are numbered separately, counting down from #2,585,000. Your numbers are written into the blockchain record of your purchase. EP is a regular token on Arbitrum, so the number belongs to the purchase record, not to a particular unit in your wallet.</p></details>
@@ -337,7 +350,7 @@
 
 <footer>
   <div class="wrap">
-    <p>Iran Shahan (EP) is a commemorative digital souvenir on the Arbitrum network. It is not an investment or a security, and no promise is made about its value. Laws differ from country to country; each buyer is responsible for checking that this purchase is allowed where they live. This site counts visits with GoatCounter, which receives your IP address and browser details with each request. Wallet addresses and purchase amounts are never sent. If you arrive through a partner's link or enter a referral code, the code is kept in your browser for 30 days and recorded publicly with your purchase transaction, so the partner can be paid. It does not change your price.</p>
+    <p>Iran Shahan (EP) is a commemorative digital souvenir on the Arbitrum network. It is not an investment or a security, and no promise is made about its value. Laws differ from country to country; each buyer is responsible for checking that this purchase is allowed where they live. This site counts visits with GoatCounter, which receives your IP address and browser details with each request. Wallet addresses and purchase amounts are never sent. If you arrive through a referral link or enter a referral code, the code is kept in your browser for 30 days and recorded publicly with your purchase transaction, so the referrer can be paid. It does not change your price. A dedication, if you write one, is also recorded publicly with your purchase.</p>
     <p style="font-family:var(--display);font-weight:600;font-size:28px;color:var(--gold)">May Iran endure</p>
   </div>
 </footer>
@@ -348,6 +361,6 @@
 </div>
 
 <script src="ethers.umd.min.js?v=6.13.4"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>

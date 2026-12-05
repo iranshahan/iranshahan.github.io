@@ -7,6 +7,8 @@
    ============================================================ */
 const CONFIG = {
   network: 'arbitrum',
+  // Purchase transactions whose dedication must not appear on the memorial wall (for example offensive text).
+  hiddenDedications: [],
   networks: {
     arbitrum: {
       chainId: 42161, name: 'Arbitrum One',
@@ -95,7 +97,13 @@ const WORDS = {
     walletChanged: 'Wallet changed. Connect again',
     netChanged: 'Network changed. Connect again',
     refBad: 'A referral code has exactly 6 English letters or digits. Correct it, or leave the box empty.',
-    refSet: (c) => 'Code ' + c + ' will be recorded with your purchase.'
+    refSet: (c) => 'Code ' + c + ' will be recorded with your purchase.',
+    dedLong: 'The dedication is too long. Please shorten it.',
+    copyLink: 'Copy link',
+    cardTitle: 'Iran Shahan',
+    cardNum: (n) => 'Souvenir #' + n,
+    cardRef: (c) => 'Referral code: ' + c,
+    cardFail: 'The card could not be made in this browser. Please try another browser.'
   },
   fa: {
     usd: 'تتر',
@@ -154,7 +162,13 @@ const WORDS = {
     walletChanged: 'کیف پول عوض شد. دوباره وصل کنید',
     netChanged: 'شبکه عوض شد. دوباره وصل کنید',
     refBad: 'کد معرف دقیقاً ۶ حرف یا رقم انگلیسی است. آن را درست کنید یا خالی بگذارید.',
-    refSet: (c) => 'کد ⁨' + c + '⁩ همراه خرید شما ثبت می‌شود.'
+    refSet: (c) => 'کد ⁨' + c + '⁩ همراه خرید شما ثبت می‌شود.',
+    dedLong: 'تقدیم‌نامه خیلی بلند است. لطفاً کوتاه‌ترش کنید.',
+    copyLink: 'کپی لینک',
+    cardTitle: 'ایران شاهان',
+    cardNum: (n) => 'یادبود شماره‌ی #' + n,
+    cardRef: (c) => 'کد معرف: ⁨' + c + '⁩',
+    cardFail: 'ساخت کارت در این مرورگر ممکن نشد. لطفاً با مرورگر دیگری امتحان کنید.'
   }
 };
 const T = WORDS[LANG];
@@ -242,10 +256,65 @@ function setRef(text) {
   return !c || !!REF;   // false: something was typed, but it is not a valid code
 }
 function refSuffix() { return REF ? '45505246' + Array.from(REF, (ch) => ch.charCodeAt(0).toString(16).padStart(2, '0')).join('') : ''; }
+
+/* Dedication: an optional short text the buyer writes. Like the referral code, it travels at the end
+   of the purchase transaction (the contract ignores it) and is shown on the memorial wall of this site.
+   Layout after the normal call data: "EPD1" + 1 byte length + UTF-8 text, then "EPRF" + 6-character code. */
+const DED_MAX = 140;   // bytes of UTF-8
+function cleanDedication(t) {
+  return String(t || '').replace(/[\u0000-\u001f\u007f-\u009f‪-‮⁦-⁩]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function utf8(t) { return new TextEncoder().encode(t); }
+function toHex(bytes) { return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join(''); }
+function fromHex(h) { const b = new Uint8Array(h.length / 2); for (let i = 0; i < b.length; i++) b[i] = parseInt(h.substr(i * 2, 2), 16); return b; }
+function dedicationNow() { const box = document.getElementById('dedText'); return cleanDedication(box ? box.value : ''); }
+function buySuffix() {
+  let s = '';
+  const d = dedicationNow();
+  if (d) { const b = utf8(d); if (b.length <= DED_MAX) s += '45504431' + b.length.toString(16).padStart(2, '0') + toHex(b); }
+  return s + refSuffix();
+}
 async function sendBuy(ep, method, args) {
-  if (!REF) return ep[method](...args);
+  const extra = buySuffix();
+  if (!extra) return ep[method](...args);
   const req = await ep[method].populateTransaction(...args);
-  return state.signer.sendTransaction({ to: req.to, data: req.data + refSuffix() });
+  return state.signer.sendTransaction({ to: req.to, data: req.data + extra });
+}
+// Reads the dedication and referral code back from a purchase transaction's data.
+function readSuffix(data) {
+  const out = { ref: '', ded: '' };
+  try {
+    const h = String(data || '').toLowerCase().replace(/^0x/, '');
+    const sel = h.slice(0, 8);
+    const base = sel === 'd6febde8' ? 8 + 128 : sel === selPermit() ? 8 + 384 : -1;
+    if (base < 0) return out;
+    let i = base;
+    while (i + 8 <= h.length) {
+      const tag = h.slice(i, i + 8);
+      if (tag === '45505246' && i + 20 <= h.length) { out.ref = new TextDecoder().decode(fromHex(h.slice(i + 8, i + 20))); i += 20; }
+      else if (tag === '45504431' && i + 10 <= h.length) {
+        const end = i + 10 + 2 * parseInt(h.slice(i + 8, i + 10), 16);
+        if (end > h.length) break;
+        out.ded = cleanDedication(new TextDecoder().decode(fromHex(h.slice(i + 10, end))));
+        i = end;
+      } else break;
+    }
+  } catch (e) { /* show nothing rather than something wrong */ }
+  if (!REF_OK.test(out.ref)) out.ref = '';
+  return out;
+}
+let _selPermit = '';
+function selPermit() { if (!_selPermit) _selPermit = new ethers.Interface(EP_ABI).getFunction('buyWithPermit').selector.slice(2); return _selPermit; }
+
+/* Every buyer gets a referral code, made from their wallet address (the same way in the weekly report).
+   Anyone who buys through that code earns its owner 20% of the purchase, paid weekly to that wallet. */
+const COMMISSION_PERCENT = 20;
+async function codeFor(addr) {
+  const d = new Uint8Array(await crypto.subtle.digest('SHA-256', utf8(String(addr).toLowerCase())));
+  const a = 'abcdefghijklmnopqrstuvwxyz0123456789';
+  let c = '';
+  for (let i = 0; i < 6; i++) c += a[d[i] % 36];
+  return c;
 }
 const NET_LABEL = T.net[CONFIG.network];
 const $ = (id) => document.getElementById(id);
@@ -254,7 +323,7 @@ const fmtUsd = new Intl.NumberFormat(LANG === 'fa' ? 'fa-IR' : 'en-US', { maximu
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 const USD_DEC = 1000000n;
 const GOLDEN = 2585n;
-const state = { price: 5n * USD_DEC, next: 1n, gifts: 25n, given: 0n, golden: false, batchLeft: 100000n, foundAddr: '', ownerAddr: '', treasuryAddr: '', bp: null, signer: null, me: null, usd: 0n, eth: 0n, ep: 0n, allowance: 0n, permit: undefined, busy: false };
+const state = { price: 5n * USD_DEC, next: 1n, gifts: 25n, given: 0n, golden: false, batchLeft: 100000n, foundAddr: '', ownerAddr: '', treasuryAddr: '', bp: null, signer: null, me: null, usd: 0n, eth: 0n, ep: 0n, allowance: 0n, permit: undefined, busy: false, sales: [], buyers: new Set(), myCode: '', lastSale: null };
 
 /* ---------- small helpers ---------- */
 function usdNum(units) { return fmtUsd.format(Number(units) / 1e6); }
@@ -303,6 +372,7 @@ async function loadFigures() {
   loadWall();
 }
 // Founders' wall: the buyers who received the founders' gift, from the public Purchased events.
+// The same events give the list of buyers (for referral codes) and the purchases for the memorial wall.
 async function loadWall() {
   const box = $('foundersWall');
   if (!box || !NET.token || !lib()) return;
@@ -310,10 +380,17 @@ async function loadWall() {
     const iface = new ethers.Interface(EP_ABI);
     const logs = await reader().getLogs({ address: NET.token, topics: [iface.getEvent('Purchased').topicHash], fromBlock: NET.deployBlock || 0, toBlock: 'latest' });
     const rows = [];
+    const sales = [];
     for (const lg of logs) {
       const p = iface.parseLog(lg);
-      if (p && p.args.foundersGift === 1n) rows.push({ addr: p.args.buyer, top: p.args.firstGiftNumber });
+      if (!p) continue;
+      sales.push({ buyer: p.args.buyer.toLowerCase(), first: p.args.firstNumber, last: p.args.lastNumber, tx: lg.transactionHash });
+      if (p.args.foundersGift === 1n) rows.push({ addr: p.args.buyer, top: p.args.firstGiftNumber });
     }
+    state.sales = sales;
+    sales.forEach((s) => state.buyers.add(s.buyer));
+    showMyRef();
+    loadDedications();
     if (!rows.length) return;
     box.textContent = '';
     rows.forEach((w, i) => {
@@ -326,6 +403,111 @@ async function loadWall() {
       box.appendChild(line);
     });
   } catch (e) { /* keep what is shown */ }
+}
+
+/* ---------- memorial wall: dedications written by buyers ---------- */
+const dedCache = new Map();   // transaction hash -> { ref, ded }
+async function suffixOf(tx) {
+  if (!dedCache.has(tx)) {
+    const t = await reader().getTransaction(tx);
+    dedCache.set(tx, readSuffix(t && t.data));
+  }
+  return dedCache.get(tx);
+}
+async function loadDedications() {
+  const box = $('dedWall');
+  if (!box) return;
+  try {
+    const hidden = new Set((CONFIG.hiddenDedications || []).map((h) => h.toLowerCase()));
+    const recent = state.sales.filter((s) => !hidden.has(s.tx.toLowerCase())).slice(-60).reverse();
+    const shown = [];
+    for (const s of recent) {
+      const x = await suffixOf(s.tx);
+      if (x.ded) shown.push({ s, ded: x.ded });
+      if (shown.length >= 30) break;
+    }
+    if (!shown.length) return;
+    box.textContent = '';
+    shown.forEach(({ s, ded }) => {
+      const card = document.createElement('div'); card.className = 'dwall-card';
+      const n = document.createElement('span'); n.className = 'n num';
+      n.textContent = s.first === s.last ? '#' + fmt.format(Number(s.first)) : '#' + fmt.format(Number(s.first)) + ' – #' + fmt.format(Number(s.last));
+      const p = document.createElement('p'); p.textContent = ded; p.dir = 'auto';
+      card.appendChild(n); card.appendChild(p); box.appendChild(card);
+    });
+  } catch (e) { /* keep what is shown */ }
+}
+
+/* ---------- the buyer's own referral link and souvenir card ---------- */
+function myLinkFor(code) { return 'https://iranshahan.github.io/' + (LANG === 'fa' ? 'fa.html' : '') + '?ref=' + code; }
+async function showMyRef() {
+  const panel = $('myRef');
+  if (!panel) return;
+  const me = state.me ? state.me.toLowerCase() : '';
+  if (!me || isCreator() || !state.buyers.has(me)) { panel.hidden = true; return; }
+  try {
+    const code = await codeFor(me);
+    state.myCode = code;
+    $('myCode').textContent = code;
+    $('myLink').value = myLinkFor(code);
+    panel.hidden = false;
+  } catch (e) { panel.hidden = true; }
+}
+function loadImage(src) { return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; }); }
+function wrapLines(x, text, width, max) {
+  const words = text.split(' '); const lines = []; let line = '';
+  for (const w of words) {
+    const t = line ? line + ' ' + w : w;
+    if (x.measureText(t).width > width && line) { lines.push(line); line = w; } else line = t;
+  }
+  if (line) lines.push(line);
+  if (lines.length > max) { lines.length = max; lines[max - 1] += '…'; }
+  return lines;
+}
+async function makeCard(number, ded, code) {
+  const W = 1080, H = 1350;
+  const c = document.createElement('canvas'); c.width = W; c.height = H;
+  const x = c.getContext('2d');
+  try { await document.fonts.ready; } catch (e) { /* default font */ }
+  const font = getComputedStyle(document.body).fontFamily;
+  x.fillStyle = '#0A1329'; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#E2AE3E'; x.lineWidth = 6; x.strokeRect(40, 40, W - 80, H - 80);
+  try {
+    const img = await loadImage('coin-front.webp?v=3');
+    x.save(); x.beginPath(); x.arc(W / 2, 420, 290, 0, Math.PI * 2); x.clip();
+    x.drawImage(img, W / 2 - 290, 130, 580, 580); x.restore();
+  } catch (e) { /* card without the coin picture */ }
+  x.textAlign = 'center'; x.direction = LANG === 'fa' ? 'rtl' : 'ltr';
+  x.fillStyle = '#F5D68C'; x.font = '800 78px ' + font; x.fillText(T.cardTitle, W / 2, 820);
+  x.fillStyle = '#FFFFFF'; x.font = '700 50px ' + font; x.fillText(T.cardNum(fmt.format(Number(number))), W / 2, 900);
+  if (ded) {
+    x.fillStyle = '#E8E2D0'; x.font = '500 40px ' + font;
+    wrapLines(x, ded, 860, 4).forEach((l, i) => x.fillText(l, W / 2, 990 + i * 58));
+  }
+  x.fillStyle = '#F5D68C'; x.font = '700 36px ' + font; x.fillText('iranshahan.github.io', W / 2, H - 120);
+  if (code) { x.fillStyle = '#C9BFA6'; x.font = '500 30px ' + font; x.fillText(T.cardRef(code), W / 2, H - 72); }
+  return c;
+}
+async function shareCard() {
+  const me = state.me ? state.me.toLowerCase() : '';
+  const mine = (state.sales || []).filter((s) => s.buyer === me);
+  const sale = state.lastSale || mine[mine.length - 1];
+  if (!sale) return;
+  const btn = $('cardBtn'); btn.disabled = true;
+  try {
+    const ded = sale.ded !== undefined ? sale.ded : (await suffixOf(sale.tx)).ded;
+    const canvas = await makeCard(sale.first, ded, state.myCode || '');
+    const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
+    const name = 'iran-shahan-' + String(sale.first) + '.png';
+    const file = new File([blob], name, { type: 'image/png' });
+    if (navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file], text: myLinkFor(state.myCode || '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 5000);
+  } catch (e) { setStatus(T.cardFail, 'err'); }
+  finally { btn.disabled = false; }
 }
 
 /* ---------- rendering ---------- */
@@ -444,6 +626,7 @@ async function refreshWallet() {
   $('bEth').textContent = Number(ethers.formatEther(state.eth)).toFixed(5);
   $('bEp').textContent = fmt.format(Number(state.ep));
   render();
+  showMyRef();
 }
 
 /* ---------- transactions ---------- */
@@ -482,6 +665,7 @@ async function buyFlow() {
   if (state.busy) return;
   const refBox = $('refCode');
   if (refBox && cleanRef(refBox.value) !== REF) { setStatus(T.refBad, 'err'); refBox.focus(); return; }
+  if (utf8(dedicationNow()).length > DED_MAX) { setStatus(T.dedLong, 'err'); $('dedText').focus(); return; }
   track('buy-click');
   const q = qty();
   const priceSeen = state.price;
@@ -541,7 +725,13 @@ async function buyFlow() {
     const rc = await tx.wait();
     $('pg2').className = 'done';
     track('purchase-done');
-    showNumbers(rc, q);
+    const nums = showNumbers(rc, q);
+    if (nums) {
+      state.lastSale = { buyer: state.me.toLowerCase(), first: nums.first, last: nums.last, tx: tx.hash, ded: dedicationNow() };
+      state.buyers.add(state.me.toLowerCase());
+      dedCache.delete(tx.hash);
+      showMyRef();
+    }
     setStatus(T.done + txLink(tx.hash), 'ok', true);
   } catch (e) {
     setStatus(sendErr(e), 'err');
@@ -569,6 +759,7 @@ function showNumbers(rc, q) {
   }
   $('resultGift').textContent = gift > 0n ? T.giftN(fmt.format(Number(gift))) : '';
   box.classList.add('show');
+  return first !== null ? { first, last } : null;
 }
 async function faucet() {
   if (!state.me || state.busy) return;
@@ -607,6 +798,18 @@ if ($('refCode')) {
   show(true);
   box.addEventListener('input', () => show(setRef(box.value)));
 }
+if ($('dedText')) {
+  const d = $('dedText'), n = $('dedCount');
+  const upd = () => { const b = utf8(cleanDedication(d.value)).length; n.textContent = b > DED_MAX ? T.dedLong : ''; };
+  d.addEventListener('input', upd);
+}
+if ($('copyLink')) $('copyLink').addEventListener('click', async () => {
+  const box = $('myLink');
+  try { await navigator.clipboard.writeText(box.value); $('copyLink').textContent = T.copied; }
+  catch (e) { box.select(); $('copyLink').textContent = T.selected; }
+  setTimeout(() => { $('copyLink').textContent = T.copyLink; }, 2200);
+});
+if ($('cardBtn')) $('cardBtn').addEventListener('click', shareCard);
 $('connectBtn').addEventListener('click', connect);
 $('buyBtn').addEventListener('click', buyFlow);
 $('faucetBtn').addEventListener('click', faucet);

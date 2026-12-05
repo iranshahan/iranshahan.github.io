@@ -16,25 +16,11 @@
 <link rel="alternate" hreflang="en" href="https://iranshahan.github.io/">
 <link rel="alternate" hreflang="fa" href="https://iranshahan.github.io/fa.html">
 <link rel="stylesheet" href="fonts/fonts.css?v=1">
-<link rel="stylesheet" href="style.css?v=11">
+<link rel="stylesheet" href="style.css?v=12">
 </head>
 <body>
 
 <div class="ribbon" id="ribbon" hidden>حالت آزمایشی روی یک شبکه‌ی آزمایشی. هیچ‌چیز در این صفحه پول واقعی خرج نمی‌کند.</div>
-
-<aside class="pledge" aria-label="تعهد خیریه">
-  <div class="wrap">
-    <div class="pledge-card">
-      <span class="pledge-icon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-7.5-4.6-10-9.3C.4 8.5 2 5 5.5 5c2.1 0 3.5 1.1 4.5 2.4l2 2.4 2-2.4C15 6.1 16.4 5 18.5 5 22 5 23.6 8.5 22 11.7 19.5 16.4 12 21 12 21z"/></svg></span>
-      <div>
-        <p class="pledge-title">تعهد خیریه‌ی ایران شاهان</p>
-        <p class="pledge-lead">سازنده‌ی ایران شاهان متعهد شده است بخشی از درآمد فروش را برای کمک به کودکان بیمار، کودکان کار و شیرخوارگاه‌ها کنار بگذارد.</p>
-        <p class="pledge-wallet">این سهم به این کیف پول عمومی منتقل می‌شود: <a href="https://arbiscan.io/address/0x1a66e3045BbE924280a788736a18c35d86859382" target="_blank" rel="noopener" dir="ltr">0x1a66e3045BbE924280a788736a18c35d86859382</a></p>
-        <p class="pledge-note">این تعهد داوطلبانه است و قرارداد آن را به‌صورت خودکار انجام نمی‌دهد. برای حفظ امنیت مؤسسه‌ها و دریافت‌کنندگان، نام آن‌ها و جزئیات پرداخت فعلاً منتشر نمی‌شود و هر وقت شرایط امن باشد منتشر خواهد شد.</p>
-      </div>
-    </div>
-  </div>
-</aside>
 
 <header class="top">
   <div class="wrap">
@@ -44,6 +30,7 @@
       <a href="#era">۵۳ سال</a>
       <a href="#coin">سکه</a>
       <a href="#edition">مجموعه</a>
+      <a href="#wall">دیوار یادبود</a>
       <a href="#faq">پرسش‌ها</a>
       <a class="btn btn-gold mini" href="#buy">خرید</a>
       <a class="lang" href="index.html" data-lang="en" lang="en" dir="ltr">English</a>
@@ -297,6 +284,12 @@
         <input id="refCode" type="text" dir="ltr" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="refNote" style="width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #B48A2E;background:#fff;color:#1B1204;font:600 18px var(--body);text-align:center">
         <small id="refNote" class="muted" style="display:block;margin-top:6px"></small>
       </div>
+      <div>
+        <label for="dedText" class="muted" style="display:block;margin-bottom:6px">تقدیم‌نامه (اختیاری)</label>
+        <textarea id="dedText" rows="2" maxlength="70" dir="auto" aria-describedby="dedHelp" placeholder="مثلاً: به یاد پدربزرگم که در ساخت راه‌آهن کار کرد"></textarea>
+        <small id="dedCount" class="muted" style="display:block;margin-top:4px;color:#8A2A14"></small>
+        <small id="dedHelp" class="muted" style="display:block;margin-top:4px">این جمله همراه خرید شما برای همیشه و به‌صورت عمومی روی بلاک‌چین ثبت می‌شود و روی دیوار یادبود سایت می‌آید. نام واقعی یا اطلاعات شخصی ننویسید.</small>
+      </div>
       <div class="line"><span>قیمت هر یادبود</span><b class="num" id="dPrice">۵ تتر</b></div>
       <div class="line total"><span>جمع</span><b class="num" id="dTotal">۵ تتر</b></div>
       <div class="gift-hint" id="giftHint">با خرید ۵ یادبود یا بیشتر، تا وقتی هدیه باقی است، یک یادبود اضافه رایگان می‌گیرید.</div>
@@ -306,8 +299,26 @@
       <button class="btn btn-soft" type="button" id="faucetBtn" hidden>دریافت ۱۰۰ دلار آزمایشی (فقط شبکه‌ی آزمایشی)</button>
       <div class="status" id="status" role="status"></div>
       <div class="result" id="result"><p class="muted" style="color:var(--ink-3)">یادبودهای شما</p><p class="nums num" id="resultNums"></p><p id="resultGift" style="margin-top:6px"></p></div>
+      <div class="myref" id="myRef" hidden>
+        <p class="myref-title">کد معرف شما: <b id="myCode" dir="ltr">—</b></p>
+        <p class="muted">هر کس با لینک شما بخرد، ۲۰٪ مبلغ خریدش (۱ تتر از هر سکه‌ی ۵ تتری) هر هفته به همین کیف پول واریز می‌شود. خرید با کد خودتان حساب نمی‌شود.</p>
+        <input id="myLink" type="text" readonly dir="ltr" aria-label="لینک معرفی شما">
+        <div class="row">
+          <button class="btn btn-soft" type="button" id="copyLink">کپی لینک</button>
+          <button class="btn btn-dark" type="button" id="cardBtn">ساخت کارت یادبود</button>
+        </div>
+        <p class="muted" style="font-size:13px">اگر داخل ایران هستید، کارت و لینک را فقط برای آدم‌های مورد اعتماد بفرستید و در فضای عمومی منتشر نکنید.</p>
+      </div>
       <p class="muted">با خرید می‌پذیرید که این یک یادبود است و هیچ وعده‌ای درباره‌ی ارزش آینده‌ی آن داده نمی‌شود. نگه داشتن، هدیه دادن یا فروختنش با خود شماست.</p>
     </div>
+  </div>
+</section>
+
+<section class="dwall" id="wall" aria-labelledby="wallTitle">
+  <div class="wrap">
+    <p class="caps">دیوار یادبود</p>
+    <h2 id="wallTitle" style="margin:12px 0 18px">تقدیم‌نامه‌های خریداران</h2>
+    <div id="dedWall" class="dwall-list"><p style="color:var(--ink-2)">هنوز تقدیم‌نامه‌ای نوشته نشده. اولین نفر باشید.</p></div>
   </div>
 </section>
 
@@ -315,6 +326,8 @@
   <div class="wrap">
     <p class="caps">پرسش‌ها</p>
     <h2 style="margin:12px 0 18px">پیش از خرید</h2>
+    <details><summary>چطور با معرفی دیگران پورسانت بگیرم؟</summary><p>بعد از اولین خرید، سایت با همان کیف پول یک کد معرف و لینک مخصوص شما می‌سازد. هر کس با لینک یا کد شما بخرد، ۲۰٪ مبلغ خریدش، یعنی ۱ تتر از هر سکه‌ی ۵ تتری، هر هفته به همان کیف پولی که با آن خریده‌اید واریز می‌شود. خرید با کد خودتان حساب نمی‌شود. کد شما هر وقت با همان کیف پول به سایت وصل شوید، در بخش خرید دیده می‌شود.</p></details>
+    <details><summary>تقدیم‌نامه چیست؟</summary><p>موقع خرید می‌توانید یک جمله‌ی کوتاه بنویسید، مثلاً به یاد کسی یا تقدیم به کسی. این جمله همراه خرید شما برای همیشه روی بلاک‌چین ثبت می‌شود و کنار شماره‌ی یادبودتان روی دیوار یادبود این سایت می‌آید. نام واقعی یا اطلاعات شخصی ننویسید. نوشته‌های توهین‌آمیز از دیوار سایت برداشته می‌شوند.</p></details>
     <details><summary>آیا این یک سرمایه‌گذاری است؟</summary><p>نه. ایران شاهان یک یادبود است. هیچ‌کس درباره‌ی قیمت آینده‌ی آن وعده‌ای نمی‌دهد. فقط وقتی بخرید که می‌خواهید آن را نگه دارید.</p></details>
     <details><summary>بنیان‌گذاران و شماره‌ی طلایی چیست؟</summary><p>۲۵ نفر اولی که در یک خرید ۵ یادبود یا بیشتر بخرند، یک یادبود اضافه و جایی روی دیوار بنیان‌گذاران می‌گیرند. شماره‌ی ۲۵۸۵ شماره‌ی طلایی است: خریدی که شامل آن باشد و ۱۰ یادبود یا بیشتر بخرد، ۳ یادبود اضافه می‌گیرد. هر دو از سهم سازنده پرداخت می‌شوند و روی بلاک‌چین ثبت می‌شوند.</p></details>
     <details><summary>شماره‌ها یعنی چه؟</summary><p>هر یادبودی که فروخته می‌شود شماره‌ی بعدیِ صف را می‌گیرد، از ۱ به بعد. یادبودهای هدیه جدا شماره می‌خورند و از ۲٬۵۸۵٬۰۰۰ به پایین می‌آیند. شماره‌های شما در سابقه‌ی خریدتان روی بلاک‌چین نوشته می‌شود. EP یک توکن معمولی روی Arbitrum است، پس شماره به سابقه‌ی خرید تعلق دارد، نه به یک واحد مشخص در کیف پولتان.</p></details>
@@ -331,7 +344,7 @@
 
 <footer>
   <div class="wrap">
-    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. اگر از لینک یک همکار وارد شوید یا کد معرف بنویسید، آن کد ۳۰ روز در مرورگر شما می‌ماند و همراه تراکنش خرید به‌صورت عمومی ثبت می‌شود تا سهم همکار پرداخت شود. این کد قیمت خرید شما را تغییر نمی‌دهد.</p>
+    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. اگر از لینک معرف وارد شوید یا کد معرف بنویسید، آن کد ۳۰ روز در مرورگر شما می‌ماند و همراه تراکنش خرید به‌صورت عمومی ثبت می‌شود تا پورسانت معرف پرداخت شود. این کد قیمت خرید شما را تغییر نمی‌دهد. تقدیم‌نامه هم اگر بنویسید، به‌صورت عمومی همراه خرید ثبت می‌شود.</p>
     <p class="fa" style="color:var(--gold)">پاینده ایران</p>
   </div>
 </footer>
@@ -342,6 +355,6 @@
 </div>
 
 <script src="ethers.umd.min.js?v=6.13.4"></script>
-<script src="app.js?v=14"></script>
+<script src="app.js?v=15"></script>
 </body>
 </html>
