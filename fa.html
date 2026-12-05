@@ -248,7 +248,7 @@
       <div class="howto">
         <div class="howto-card" id="howto" role="region" aria-roledescription="راهنمای مرحله‌به‌مرحله" aria-label="چطور بخریم">
           <p class="howto-title">چطور بخریم؟</p>
-          <div class="howto-dots" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+          <div class="howto-dots" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
           <div class="howto-slide" aria-live="polite">
             <span class="howto-n">۱</span>
             <svg class="howto-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h12v4M3 7v11a2 2 0 0 0 2 2h14V9H5a2 2 0 0 1-2-2zM16 14h.01"/></svg>
@@ -272,12 +272,6 @@
             <svg class="howto-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12l5 5L20 7"/></svg>
             <b>تعداد را انتخاب کنید و بخرید</b>
             <span>کیف پول دو بار تأیید می‌خواهد. یادبود و شماره‌ی شما همان لحظه به کیف پولتان می‌رسد.</span>
-          </div>
-          <div class="howto-slide" aria-live="polite" hidden>
-            <span class="howto-n">۵</span>
-            <svg class="howto-ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12v8h16v-8M2 8h20v4H2zM12 8v12M12 8S10.5 3 8 4s0 4 4 4zM12 8s1.5-5 4-4 0 4-4 4z"/></svg>
-            <b>کد معرف خودتان را بگیرید</b>
-            <span>بعد از خرید، لینک معرف شما در بخش خرید می‌آید. از هر خرید با لینک شما ۲۰٪ سهم شماست.</span>
           </div>
           <div class="howto-nav">
             <button type="button" id="howtoPrev" aria-label="مرحله‌ی قبل">›</button>
@@ -317,11 +311,6 @@
         </div>
       </div>
       <div>
-        <label for="refCode" class="muted" style="display:block;margin-bottom:6px">کد معرف (اختیاری)</label>
-        <input id="refCode" type="text" dir="ltr" maxlength="12" autocomplete="off" autocapitalize="none" spellcheck="false" aria-describedby="refNote" style="width:100%;box-sizing:border-box;height:48px;border-radius:14px;border:1px solid #B48A2E;background:#fff;color:#1B1204;font:600 18px var(--body);text-align:center">
-        <small id="refNote" class="muted" style="display:block;margin-top:6px"></small>
-      </div>
-      <div>
         <label for="dedText" class="muted" style="display:block;margin-bottom:6px">تقدیم‌نامه (اختیاری)</label>
         <textarea id="dedText" rows="2" maxlength="70" dir="auto" aria-describedby="dedHelp" placeholder="مثلاً: به یاد پدربزرگم که در ساخت راه‌آهن کار کرد"></textarea>
         <small id="dedCount" class="muted" style="display:block;margin-top:4px;color:#8A2A14"></small>
@@ -337,14 +326,12 @@
       <div class="status" id="status" role="status"></div>
       <div class="result" id="result"><p class="muted" style="color:var(--ink-3)">یادبودهای شما</p><p class="nums num" id="resultNums"></p><p id="resultGift" style="margin-top:6px"></p></div>
       <div class="myref" id="myRef" hidden>
-        <p class="myref-title">کد معرف شما: <b id="myCode" dir="ltr">—</b></p>
-        <p class="muted">هر کس با لینک شما بخرد، ۲۰٪ مبلغ خریدش (۱ تتر از هر سکه‌ی ۵ تتری) هر هفته به همین کیف پول واریز می‌شود. خرید با کد خودتان حساب نمی‌شود.</p>
-        <input id="myLink" type="text" readonly dir="ltr" aria-label="لینک معرفی شما">
+        <p class="myref-title">کارت یادبود شما</p>
+        <p class="muted">یک تصویر با سکه، شماره و تقدیم‌نامه‌ی شما بسازید و برای عزیزانتان بفرستید.</p>
         <div class="row">
-          <button class="btn btn-soft" type="button" id="copyLink">کپی لینک</button>
           <button class="btn btn-dark" type="button" id="cardBtn">ساخت کارت یادبود</button>
         </div>
-        <p class="muted" style="font-size:13px">اگر داخل ایران هستید، کارت و لینک را فقط برای آدم‌های مورد اعتماد بفرستید و در فضای عمومی منتشر نکنید.</p>
+        <p class="muted" style="font-size:13px">اگر داخل ایران هستید، کارت را فقط برای آدم‌های مورد اعتماد بفرستید و در فضای عمومی منتشر نکنید.</p>
       </div>
       <p class="muted">با خرید می‌پذیرید که این یک یادبود است و هیچ وعده‌ای درباره‌ی ارزش آینده‌ی آن داده نمی‌شود. نگه داشتن، هدیه دادن یا فروختنش با خود شماست.</p>
     </div>
@@ -363,7 +350,6 @@
   <div class="wrap">
     <p class="caps">پرسش‌ها</p>
     <h2 style="margin:12px 0 18px">پیش از خرید</h2>
-    <details><summary>چطور با معرفی دیگران پورسانت بگیرم؟</summary><p>بعد از اولین خرید، سایت با همان کیف پول یک کد معرف و لینک مخصوص شما می‌سازد. هر کس با لینک یا کد شما بخرد، ۲۰٪ مبلغ خریدش، یعنی ۱ تتر از هر سکه‌ی ۵ تتری، هر هفته به همان کیف پولی که با آن خریده‌اید واریز می‌شود. خرید با کد خودتان حساب نمی‌شود. کد شما هر وقت با همان کیف پول به سایت وصل شوید، در بخش خرید دیده می‌شود.</p></details>
     <details><summary>تقدیم‌نامه چیست؟</summary><p>موقع خرید می‌توانید یک جمله‌ی کوتاه بنویسید، مثلاً به یاد کسی یا تقدیم به کسی. این جمله همراه خرید شما برای همیشه روی بلاک‌چین ثبت می‌شود و کنار شماره‌ی یادبودتان روی دیوار یادبود این سایت می‌آید. نام واقعی یا اطلاعات شخصی ننویسید. نوشته‌های توهین‌آمیز از دیوار سایت برداشته می‌شوند.</p></details>
     <details><summary>آیا این یک سرمایه‌گذاری است؟</summary><p>نه. ایران شاهان یک یادبود است. هیچ‌کس درباره‌ی قیمت آینده‌ی آن وعده‌ای نمی‌دهد. فقط وقتی بخرید که می‌خواهید آن را نگه دارید.</p></details>
     <details><summary>بنیان‌گذاران و شماره‌ی طلایی چیست؟</summary><p>۲۵ نفر اولی که در یک خرید ۵ یادبود یا بیشتر بخرند، یک یادبود اضافه و جایی روی دیوار بنیان‌گذاران می‌گیرند. شماره‌ی ۲۵۸۵ شماره‌ی طلایی است: خریدی که شامل آن باشد و ۱۰ یادبود یا بیشتر بخرد، ۳ یادبود اضافه می‌گیرد. هر دو از سهم سازنده پرداخت می‌شوند و روی بلاک‌چین ثبت می‌شوند.</p></details>
@@ -381,7 +367,7 @@
 
 <footer>
   <div class="wrap">
-    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. اگر از لینک معرف وارد شوید یا کد معرف بنویسید، آن کد ۳۰ روز در مرورگر شما می‌ماند و همراه تراکنش خرید به‌صورت عمومی ثبت می‌شود تا پورسانت معرف پرداخت شود. این کد قیمت خرید شما را تغییر نمی‌دهد. تقدیم‌نامه هم اگر بنویسید، به‌صورت عمومی همراه خرید ثبت می‌شود.</p>
+    <p>ایران شاهان (EP) یک یادبود دیجیتال روی شبکه‌ی Arbitrum است. سرمایه‌گذاری یا اوراق بهادار نیست و هیچ وعده‌ای درباره‌ی ارزش آن داده نمی‌شود. قوانین هر کشور متفاوت است و بررسی مجاز بودن این خرید در کشور محل زندگی، بر عهده‌ی خود خریدار است. این سایت بازدیدها را با GoatCounter می‌شمارد و نشانی IP و مشخصات مرورگر شما همراه هر درخواست به آن می‌رسد. آدرس کیف پول و مبلغ خرید هرگز فرستاده نمی‌شود. تقدیم‌نامه اگر بنویسید، به‌صورت عمومی همراه تراکنش خرید ثبت می‌شود.</p>
     <p class="fa" style="color:var(--gold)">پاینده ایران</p>
   </div>
 </footer>
@@ -392,6 +378,6 @@
 </div>
 
 <script src="ethers.umd.min.js?v=6.13.4"></script>
-<script src="app.js?v=16"></script>
+<script src="app.js?v=17"></script>
 </body>
 </html>

@@ -224,16 +224,9 @@ track();
    The code is remembered in this browser for 30 days and added to the end of the purchase
    transaction, where the contract ignores it. It does not change the price or what the buyer receives. */
 const REF_OK = /^[a-z0-9]{6}$/;
-let REF = (function () {
-  const valid = REF_OK;
-  const fromUrl = (new URLSearchParams(location.search).get('ref') || '').toLowerCase();
-  try {
-    if (valid.test(fromUrl)) { localStorage.setItem('ep-ref', JSON.stringify({ c: fromUrl, t: Date.now() })); return fromUrl; }
-    const saved = JSON.parse(localStorage.getItem('ep-ref') || 'null');
-    if (saved && valid.test(saved.c) && Date.now() - saved.t < 30 * 86400000) return saved.c;
-  } catch (e) { /* the code is simply not remembered */ }
-  return valid.test(fromUrl) ? fromUrl : '';
-})();
+// Referral codes are switched off for now: no code is read from links or remembered, and none is sent.
+let REF = '';
+try { localStorage.removeItem('ep-ref'); } catch (e) { /* nothing was remembered */ }
 // The buyer can also type a code in the buy box. A typed code replaces the one from the link.
 function cleanRef(text) {
   return String(text).replace(/[۰-۹]/g, (d) => String(d.charCodeAt(0) - 0x6F0)).replace(/[٠-٩]/g, (d) => String(d.charCodeAt(0) - 0x660))
@@ -272,7 +265,7 @@ function buySuffix() {
   let s = '';
   const d = dedicationNow();
   if (d) { const b = utf8(d); if (b.length <= DED_MAX) s += '45504431' + b.length.toString(16).padStart(2, '0') + toHex(b); }
-  return s + refSuffix();
+  return s;
 }
 async function sendBuy(ep, method, args) {
   const extra = buySuffix();
@@ -444,14 +437,7 @@ async function showMyRef() {
   const panel = $('myRef');
   if (!panel) return;
   const me = state.me ? state.me.toLowerCase() : '';
-  if (!me || isCreator() || !state.buyers.has(me)) { panel.hidden = true; return; }
-  try {
-    const code = await codeFor(me);
-    state.myCode = code;
-    $('myCode').textContent = code;
-    $('myLink').value = myLinkFor(code);
-    panel.hidden = false;
-  } catch (e) { panel.hidden = true; }
+  panel.hidden = !me || isCreator() || !state.buyers.has(me);
 }
 function loadImage(src) { return new Promise((ok, bad) => { const i = new Image(); i.onload = () => ok(i); i.onerror = bad; i.src = src; }); }
 function wrapLines(x, text, width, max) {
@@ -496,12 +482,12 @@ async function shareCard() {
   const btn = $('cardBtn'); btn.disabled = true;
   try {
     const ded = sale.ded !== undefined ? sale.ded : (await suffixOf(sale.tx)).ded;
-    const canvas = await makeCard(sale.first, ded, state.myCode || '');
+    const canvas = await makeCard(sale.first, ded, '');
     const blob = await new Promise((r) => canvas.toBlob(r, 'image/png'));
     const name = 'iran-shahan-' + String(sale.first) + '.png';
     const file = new File([blob], name, { type: 'image/png' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
-      try { await navigator.share({ files: [file], text: myLinkFor(state.myCode || '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+      try { await navigator.share({ files: [file], text: 'https://iranshahan.github.io/' + (LANG === 'fa' ? 'fa.html' : '') }); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
