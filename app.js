@@ -810,6 +810,24 @@ if ($('copyLink')) $('copyLink').addEventListener('click', async () => {
   setTimeout(() => { $('copyLink').textContent = T.copyLink; }, 2200);
 });
 if ($('cardBtn')) $('cardBtn').addEventListener('click', shareCard);
+// The short how-to-buy guide: moves on by itself every few seconds, and can be stepped through by hand.
+if ($('howto')) {
+  const slides = [...document.querySelectorAll('#howto .howto-slide')];
+  const dots = [...document.querySelectorAll('#howto .howto-dots i')];
+  let at = 0, timer = null;
+  const show = (i) => {
+    at = (i + slides.length) % slides.length;
+    slides.forEach((s, k) => { s.hidden = k !== at; });
+    dots.forEach((d, k) => d.classList.toggle('on', k === at));
+  };
+  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const restart = () => { clearInterval(timer); if (!still) timer = setInterval(() => show(at + 1), 5000); };
+  $('howtoNext').addEventListener('click', () => { show(at + 1); restart(); });
+  $('howtoPrev').addEventListener('click', () => { show(at - 1); restart(); });
+  $('howto').addEventListener('mouseenter', () => clearInterval(timer));
+  $('howto').addEventListener('mouseleave', restart);
+  show(0); restart();
+}
 $('connectBtn').addEventListener('click', connect);
 $('buyBtn').addEventListener('click', buyFlow);
 $('faucetBtn').addEventListener('click', faucet);
